@@ -36,9 +36,39 @@ def solve(a):
     us = a[2:end:3]
     vs = a[3:end:3]
     ws = a[4:end:3]
-    if m and max(max(us), max(vs)) == n:
-        us = [u - 1 for u in us]
-        vs = [v - 1 for v in vs]
+    if n <= 800 and m >= 20 * n:
+        INF = 1 << 63
+        mat = [[INF] * n for _ in range(n)]
+        for i in range(m):
+            u = us[i]
+            v = vs[i]
+            if u == v:
+                continue
+            w = ws[i]
+            if w < mat[u][v]:
+                mat[u][v] = w
+                mat[v][u] = w
+        dist = [INF] * n
+        dist[0] = 0
+        used = bytearray(n)
+        total = 0
+        getd = dist.__getitem__
+        for _ in range(n):
+            u = min((x for x in range(n) if not used[x]), key=getd, default=-1)
+            if u < 0 or dist[u] >= INF:
+                return -1
+            used[u] = 1
+            total += dist[u]
+            row = mat[u]
+            for x in range(n):
+                if not used[x] and row[x] < dist[x]:
+                    dist[x] = row[x]
+        return total
+    if m <= 3 * n:
+        seen = set(us)
+        seen.update(vs)
+        if len(seen) < n:
+            return -1
     if m == n - 1:
         parent = list(range(n))
         size = [1] * n
@@ -77,7 +107,8 @@ def solve(a):
     comp = list(range(n)) if use_label else None
     members = [[i] for i in range(n)] if use_label else None
 
-    def sweep(idx):
+    def sweep(idx, us=us, vs=vs, ws=ws, parent=parent, size=size,
+              comp=comp, members=members, need=need):
         nonlocal total, taken
         if use_label:
             for i in idx:
